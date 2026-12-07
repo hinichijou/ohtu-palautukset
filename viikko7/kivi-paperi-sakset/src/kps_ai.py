@@ -1,0 +1,6 @@
+from typing import Protocol
+
+# Oletan, että olemassaolevia tiedostojen / luokkien nimiä ei ole tarkoitus muokata, nimeäminen menee haastavaksi
+class AI(Protocol):
+    def aseta_siirto(self, siirto) -> None: ...
+    def anna_siirto(self) -> str: ...
