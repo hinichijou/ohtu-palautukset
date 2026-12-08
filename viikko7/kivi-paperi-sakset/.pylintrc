@@ -1,0 +1,27 @@
+[MASTER]
+
+ignore-paths=src/tests
+
+[MESSAGE CONTROL]
+
+disable=raw-checker-failed,
+        bad-inline-option,
+        locally-disabled,
+        file-ignored,
+        suppressed-message,
+        useless-suppression,
+        deprecated-pragma,
+        use-symbolic-message-instead,
+        missing-module-docstring,
+        missing-function-docstring,
+        missing-class-docstring,
+        too-few-public-methods
+
+[FORMAT]
+
+max-line-length=120
+max-positional-arguments=4
+
+[REFACTORING]
+
+[DESIGN]
