@@ -55,18 +55,53 @@ Two-player one win is recorded
     Get Text    .score-player-two strong    ==    0
     Get Text    .ties    ==    Tasapelit: 0
 
-Two-player game ends at five player one wins
+Two-player game ends at three wins with a lead of two
     Click    button[value="a"]
-    FOR    ${iteration}    IN RANGE    5
+    FOR    ${iteration}    IN RANGE    2
         Click    button[value="s"]
         Click    button[value="p"]
     END
+    Get Text    h1    ==    Valitse siirto
+    Get Text    .score-player-one strong    ==    2
+    Get Text    .score-player-two strong    ==    0
+    Click    button[value="k"]
+    Click    button[value="p"]
+    Get Text    h1    ==    Valitse siirto
+    Get Text    .score-player-one strong    ==    2
+    Get Text    .score-player-two strong    ==    1
+    Click    button[value="s"]
+    Click    button[value="p"]
     Get Text    h1    ==    Kiitos!
     Get Text    body    contains    Paina Uusi peli lopettaaksesi
     Get Text    body    not contains    Ensimmäisen pelaajan siirto:
     Get Text    body    not contains    Toisen pelaajan siirto:
-    Get Text    .score-player-one strong    ==    5
-    Get Text    .score-player-two strong    ==    0
+    Get Text    .score-player-one strong    ==    3
+    Get Text    .score-player-two strong    ==    1
+
+Two-player game continues when win difference is less than two
+    Click    button[value="a"]
+    FOR    ${iteration}    IN RANGE    2
+        Click    button[value="s"]
+        Click    button[value="p"]
+    END
+    FOR    ${iteration}    IN RANGE    2
+        Click    button[value="k"]
+        Click    button[value="p"]
+    END
+    Get Text    h1    ==    Valitse siirto
+    Get Text    .score-player-one strong    ==    2
+    Get Text    .score-player-two strong    ==    2
+    Click    button[value="s"]
+    Click    button[value="p"]
+    Get Text    h1    ==    Valitse siirto
+    Get Text    .score-player-one strong    ==    3
+    Get Text    .score-player-two strong    ==    2
+    Click    button[value="s"]
+    Click    button[value="p"]
+    Get Text    h1    ==    Kiitos!
+    Get Text    body    contains    Pelaaja 1 voitti!
+    Get Text    .score-player-one strong    ==    4
+    Get Text    .score-player-two strong    ==    2
 
 Two-player tie is recorded
     Click    button[value="a"]
@@ -95,15 +130,19 @@ Easy AI game player win updates score
     Get Text    .score-player-one strong    ==    1
     Get Text    .score-player-two strong    ==    0
 
-Easy AI game survives repeated rounds
+Easy AI game ends at three AI wins
     Click    button[value="b"]
-    FOR    ${move}    IN    k    p    s    k
+    FOR    ${move}    IN    k    p
         Click    button[value="${move}"]
         Get Text    body    contains    Tekoäly valitsi:
     END
-    Get Text    body    contains    Pelitilanne
+    Get Text    h1    ==    Valitse siirto
+    Get Text    .score-player-two strong    ==    2
+    Click    button[value="s"]
+    Get Text    h1    ==    Kiitos!
+    Get Text    body    contains    Tekoäly voitti!
     Get Text    .score-player-one strong    ==    0
-    Get Text    .score-player-two strong    ==    4
+    Get Text    .score-player-two strong    ==    3
     Get Text    .ties    ==    Tasapelit: 0
 
 Advanced AI game player win updates score
