@@ -57,6 +57,8 @@ Ajantasainen selainpohjainen testisarja:
 uv run robot src/tests/web.robot
 ```
 
+Projektille voidaan ajaa Playwright MCP selaintestit skillillä `.opencode/skills/ui-testaus/SKILL.md`. Projektiin tulee ensin asentaa testiselain komennolla `npx playwright install chromium`. Komennon käyttäminen vaatii Node.js -asennuksen.
+
 ## Linttaus
 
 Pylint ajetaan koko `src`-hakemistolle:
