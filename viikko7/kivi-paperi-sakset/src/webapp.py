@@ -1,94 +1,57 @@
 from dataclasses import dataclass
-from queue import Queue
-from threading import Condition
-from threading import Thread
 from uuid import uuid4
 
 from flask import Flask, redirect, render_template, request, session, url_for
 
 from inputoutput import InputOutput
 from kpstehdas import KPSTehdas
-from tyypit import KSPLiike, Pelityyppi
+from tyypit import KPSLiike, Pelityyppi
 
 
 @dataclass
-class Pelitila:  # pylint: disable=too-many-instance-attributes
+class Pelitila:
     pelityyppi: str
     peli: object = None
     io: object = None
     odottava_siirto: str = None
-    pelaajan_siirto: str = None
-    vastustajan_siirto: str = None
     kierroksen_tulos: str = None
-    ekan_pisteet: int = 0
-    tokan_pisteet: int = 0
-    tasapelit: int = 0
-    peli_loppu: bool = False
 
 
 class WebIO(InputOutput):
     def __init__(self):
-        self.__siirrot = Queue()
+        super().__init__()
+        self.__siirrot = []
         self.__viestit = []
-        self.__ehto = Condition()
 
     def kirjoita(self, viesti: str = ""):
-        with self.__ehto:
-            self.__viestit.append(str(viesti))
-            self.__ehto.notify_all()
+        self.__viestit.append(str(viesti))
 
     def lue(self, _viesti: str = ""):
-        return self.__siirrot.get()
+        if not self.__siirrot:
+            raise RuntimeError("WebIO: siirto puuttuu")
+        return self.__siirrot.pop(0)
 
-    def lisaa_siirto(self, uusi_siirto):
-        self.__siirrot.put(uusi_siirto)
+    def aseta_siirrot(self, siirrot):
+        self.__siirrot = list(siirrot)
 
     def viestit(self):
         return tuple(self.__viestit)
 
-    def odota_pisteviestia(self, edellinen_maara):
-        with self.__ehto:
-            if not self.__ehto.wait_for(
-                lambda: any(
-                    viesti.startswith("Pelitilanne:")
-                    for viesti in self.__viestit[edellinen_maara:]
-                ),
-                timeout=5,
-            ):
-                raise RuntimeError("Kierroksen tulosta ei saatu")
 
 
-def lue_pistetilanne(viestit):
-    for viesti in reversed(viestit):
-        if viesti.startswith("Pelitilanne:"):
-            rivit = viesti.splitlines()
-            pisteet = rivit[0].split("Pelitilanne:", 1)[1].strip()
-            ekan_pisteet, tokan_pisteet = (int(osat.strip()) for osat in pisteet.split("-", 1))
-            tasapelit = int(rivit[1].split("Tasapelit:", 1)[1].strip())
-            return (ekan_pisteet, tokan_pisteet), tasapelit
-    return (0, 0), 0
 
+def paivita_kierrostulos(pelitila, edellinen_tila, nimet):
+    tila = pelitila.io.hae_tila()
+    if tila is None:
+        return
 
-def pelaa_kierros(pelitila, nimet):
-    pisteet, tasapelit = lue_pistetilanne(pelitila.io.viestit())
-    kierroksen_tulos = vertaile_pisteet(
-        ((pelitila.ekan_pisteet, pelitila.tokan_pisteet), pelitila.tasapelit),
-        (pisteet, tasapelit),
-        nimet,
-    )
-    pelitila.kierroksen_tulos = kierroksen_tulos
-    pelitila.ekan_pisteet, pelitila.tokan_pisteet = pisteet
-    pelitila.tasapelit = tasapelit
-    pelitila.peli_loppu = (
-        pelitila.ekan_pisteet >= 5 or pelitila.tokan_pisteet >= 5
-    )
+    vanha_tilanne = (
+        (edellinen_tila.eka_pisteet, edellinen_tila.toka_pisteet),
+        edellinen_tila.tasapelit,
+    ) if edellinen_tila else ((0, 0), 0)
+    uusi_tilanne = ((tila.eka_pisteet, tila.toka_pisteet), tila.tasapelit)
+    pelitila.kierroksen_tulos = vertaile_pisteet(vanha_tilanne, uusi_tilanne, nimet)
 
-
-def lue_vastustajan_siirto(viestit):
-    for viesti in reversed(viestit):
-        if viesti.startswith("Tietokone valitsi:"):
-            return viesti.split(":", 1)[1].strip()
-    return None
 
 
 def vertaile_pisteet(vanha_tilanne, uusi_tilanne, nimet):
@@ -112,10 +75,6 @@ def hae_pelitila():
 
 @app.route("/")
 def aloitus():
-    pelitila = hae_pelitila()
-    if pelitila is not None:
-        pelitila.io.lisaa_siirto("")
-
     return render_template(
         "index.html",
         choices=(
@@ -136,12 +95,12 @@ def aloita():
     io = WebIO()
     pelin_toteutus = KPSTehdas.luo_kps(pelityyppi, io)
 
-    app.config["PELIT"][peli_id] = Pelitila(
+    pelitila = Pelitila(
         pelityyppi=pelityyppi,
         peli=pelin_toteutus,
         io=io,
     )
-    Thread(target=pelin_toteutus.pelaa, daemon=True).start()
+    app.config["PELIT"][peli_id] = pelitila
     session["peli_id"] = peli_id
     return redirect(url_for("peli"))
 
@@ -151,20 +110,22 @@ def peli():
     pelitila = hae_pelitila()
     if pelitila is None:
         return redirect(url_for("aloitus"))
+    tila = pelitila.io.hae_tila()
 
     return render_template(
         "game.html",
         moves=(
-            (KSPLiike.KIVI, "Kivi", "🪨"),
-            (KSPLiike.PAPERI, "Paperi", "📄"),
-            (KSPLiike.SAKSET, "Sakset", "✂️"),
+            (KPSLiike.KIVI, "Kivi", "🪨"),
+            (KPSLiike.PAPERI, "Paperi", "📄"),
+            (KPSLiike.SAKSET, "Sakset", "✂️"),
         ),
         move_icons={
-            KSPLiike.KIVI: "🪨",
-            KSPLiike.PAPERI: "📄",
-            KSPLiike.SAKSET: "✂️",
+            KPSLiike.KIVI: "🪨",
+            KPSLiike.PAPERI: "📄",
+            KPSLiike.SAKSET: "✂️",
         },
         pelitila=pelitila,
+        tila=tila,
     )
 
 
@@ -175,29 +136,23 @@ def siirto():
         return redirect(url_for("aloitus"))
 
     valittu_siirto = request.form.get("move")
+    edellinen_tila = pelitila.io.hae_tila()
 
     if pelitila.pelityyppi == Pelityyppi.VS_PELAAJA:
         if pelitila.odottava_siirto is None:
             pelitila.odottava_siirto = valittu_siirto
-            pelitila.pelaajan_siirto = valittu_siirto
-            pelitila.vastustajan_siirto = None
             pelitila.kierroksen_tulos = None
         else:
             pelaajan_siirto = pelitila.odottava_siirto
-            pelitila.pelaajan_siirto = pelaajan_siirto
-            pelitila.vastustajan_siirto = valittu_siirto
             pelitila.odottava_siirto = None
 
-            pelitila.io.lisaa_siirto(pelaajan_siirto)
-            pelitila.io.lisaa_siirto(valittu_siirto)
-            pelitila.io.odota_pisteviestia(len(pelitila.io.viestit()))
-            pelaa_kierros(pelitila, ("Pelaaja 1", "Pelaaja 2"))
+            pelitila.io.aseta_siirrot([pelaajan_siirto, valittu_siirto])
+            pelitila.peli.pelaa_kierros()
+            paivita_kierrostulos(pelitila, edellinen_tila, ("Pelaaja 1", "Pelaaja 2"))
     else:
-        pelitila.io.lisaa_siirto(valittu_siirto)
-        pelitila.io.odota_pisteviestia(len(pelitila.io.viestit()))
-        pelaa_kierros(pelitila, ("Pelaaja", "Tekoäly"))
-        pelitila.pelaajan_siirto = valittu_siirto
-        pelitila.vastustajan_siirto = lue_vastustajan_siirto(pelitila.io.viestit())
+        pelitila.io.aseta_siirrot([valittu_siirto])
+        pelitila.peli.pelaa_kierros()
+        paivita_kierrostulos(pelitila, edellinen_tila, ("Pelaaja", "Tekoäly"))
 
     return redirect(url_for("peli"))
 

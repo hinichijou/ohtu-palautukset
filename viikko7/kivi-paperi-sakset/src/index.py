@@ -1,6 +1,6 @@
 from kpstehdas import KPSTehdas
 from konsoli_io import KonsoliIO
-from tyypit import Pelityyppi, KSPLiike
+from tyypit import Pelityyppi, KPSLiike
 
 def main():
     konsoli_io = KonsoliIO()
@@ -20,9 +20,14 @@ def main():
         if peli:
             konsoli_io.kirjoita(
                 "Peli loppuu kun pelaaja antaa virheellisen siirron eli jonkun muun kuin "
-                f"{KSPLiike.KIVI}, {KSPLiike.PAPERI} tai {KSPLiike.SAKSET}"
+                f"{KPSLiike.KIVI}, {KPSLiike.PAPERI} tai {KPSLiike.SAKSET}"
             )
-            peli.pelaa()
+            while True:
+                tila = peli.pelaa_kierros()
+                if tila is None or tila.peli_loppu:
+                    break
+
+            konsoli_io.kirjoita("Kiitos!")
         else:
             break
 

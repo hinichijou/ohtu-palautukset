@@ -1,5 +1,6 @@
 *** Settings ***
 Library    Browser
+Library    web_library.py
 
 Suite Setup       Open Chromium
 Test Setup        Open Test Context
@@ -10,6 +11,16 @@ Suite Teardown    Close Browser
 ${BASE_URL}       http://127.0.0.1:5000
 
 *** Test Cases ***
+Invalid first move is included in state without reading second move
+    Play Player Round    x
+    Round State Should Contain    x    None    0    0    0    False
+    Prompt Count Should Be    1
+
+Invalid second move is included in state without scoring
+    Play Player Round    k    x
+    Round State Should Contain    k    x    0    0    0    False
+    Prompt Count Should Be    2
+
 Opponent choices are shown on the index page
     Get Text    h1    ==    Valitse pelataanko
     Get Text    body    contains    Ihmistä vastaan

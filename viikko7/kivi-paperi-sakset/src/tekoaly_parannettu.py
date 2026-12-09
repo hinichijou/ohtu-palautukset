@@ -1,4 +1,4 @@
-from tyypit import KSPLiike
+from tyypit import KPSLiike
 
 # "Muistava tekoäly"
 class TekoalyParannettu:
@@ -26,11 +26,11 @@ class TekoalyParannettu:
 
     def anna_siirto(self):
         if self._vapaa_muisti_indeksi <= 1:
-            return KSPLiike.KIVI
+            return KPSLiike.KIVI
 
         viimeisin_siirto = self._muisti[self._vapaa_muisti_indeksi - 1]
 
-        laskuri = { KSPLiike.KIVI: 0, KSPLiike.PAPERI: 0, KSPLiike.SAKSET: 0 }
+        laskuri = { KPSLiike.KIVI: 0, KPSLiike.PAPERI: 0, KPSLiike.SAKSET: 0 }
 
         for i in range(self._vapaa_muisti_indeksi - 1):
             if viimeisin_siirto == self._muisti[i]:
@@ -42,13 +42,13 @@ class TekoalyParannettu:
         # - jos papereita eniten, annetaan aina sakset
         # muulloin annetaan aina kivi
 
-        if self.on_uniikki_maksimi(KSPLiike.KIVI, laskuri):
-            return KSPLiike.PAPERI
+        if self.on_uniikki_maksimi(KPSLiike.KIVI, laskuri):
+            return KPSLiike.PAPERI
 
-        if self.on_uniikki_maksimi(KSPLiike.PAPERI, laskuri):
-            return KSPLiike.SAKSET
+        if self.on_uniikki_maksimi(KPSLiike.PAPERI, laskuri):
+            return KPSLiike.SAKSET
 
-        return KSPLiike.KIVI
+        return KPSLiike.KIVI
 
         # Tehokkaampiakin tapoja löytyy, mutta niistä lisää
         # Johdatus Tekoälyyn kurssilla!

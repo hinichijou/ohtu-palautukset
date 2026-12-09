@@ -5,7 +5,7 @@ class Pelityyppi(StrEnum):
     HELPPO_AI = "b"
     VAIKEA_AI = "c"
 
-class KSPLiike(StrEnum):
+class KPSLiike(StrEnum):
     KIVI = "k"
     SAKSET = "s"
     PAPERI = "p"
