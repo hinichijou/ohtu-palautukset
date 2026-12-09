@@ -15,6 +15,6 @@ class KPSTehdas():
     }
 
     @staticmethod
-    def luo_kps(tyyppi: str, io: type[InputOutput]):
+    def luo_kps(tyyppi: str, io: InputOutput):
         peli = KPSTehdas.pelit.get(tyyppi)
         return peli(KPSConfig(tuomari=Tuomari(), io=io)) if peli else None
