@@ -4,23 +4,28 @@
     <div class="game-header">
         <div>
             <p class="eyebrow">Kivi-Paperi-Sakset</p>
+            {% if pelitila.peli_loppu %}
+            <h1>Kiitos!</h1>
+            {% else %}
             <h1>Valitse siirto</h1>
+            {% endif %}
         </div>
         <a class="secondary-button" href="{{ url_for('aloitus') }}">Uusi peli</a>
     </div>
 
     <p class="instruction">
-        Peli loppuu valitsemalla Uusi peli
+        {% if pelitila.peli_loppu %}Paina Uusi peli lopettaaksesi{% else %}Peli loppuu valitsemalla Uusi peli{% endif %}
     </p>
 
-    {% if pelitila.pelityyppi == "a" and pelitila.odottava_siirto is none %}
+    {% if not pelitila.peli_loppu and pelitila.pelityyppi == "a" and pelitila.odottava_siirto is none %}
     <h2>Ensimmäisen pelaajan siirto:</h2>
-    {% elif pelitila.pelityyppi == "a" %}
+    {% elif not pelitila.peli_loppu and pelitila.pelityyppi == "a" %}
     <h2>Toisen pelaajan siirto:</h2>
-    {% else %}
+    {% elif not pelitila.peli_loppu %}
     <h2>Pelaajan siirto:</h2>
     {% endif %}
 
+    {% if not pelitila.peli_loppu %}
     <form class="move-grid" action="{{ url_for('siirto') }}" method="post">
         {% for move, label, icon in moves %}
         <button class="move-button" type="submit" name="move" value="{{ move }}" aria-label="{{ label }}" title="{{ label }}">
@@ -28,8 +33,9 @@
         </button>
         {% endfor %}
     </form>
+    {% endif %}
 
-    {% if pelitila.pelaajan_siirto is not none or pelitila.vastustajan_siirto is not none %}
+    {% if not pelitila.peli_loppu and (pelitila.pelaajan_siirto is not none or pelitila.vastustajan_siirto is not none) %}
     <div class="round-summary">
         {% if pelitila.pelaajan_siirto is not none %}
         <p>{% if pelitila.pelityyppi == "a" %}Ensimmäisen pelaajan siirto:{% else %}Pelaajan siirto:{% endif %} <span aria-label="Pelaajan siirto">{{ move_icons[pelitila.pelaajan_siirto] }}</span></p>
@@ -42,7 +48,11 @@
     {% endif %}
 
     <section class="scoreboard" aria-label="Pelitilanne">
+        {% if pelitila.peli_loppu %}
+        <h2 class="scoreboard-title-end">{{ "Pelaaja 1 voitti!" if pelitila.ekan_pisteet >= 5 else "Pelaaja 2 voitti!" if pelitila.pelityyppi == "a" else "Tekoäly voitti!" }}</h2>
+        {% else %}
         <h2>Pelitilanne</h2>
+        {% endif %}
         <div class="score-grid">
             <div class="score-player score-player-one">
                 <span class="player-icon player-one">1</span>

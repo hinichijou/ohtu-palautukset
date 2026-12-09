@@ -23,6 +23,7 @@ class Pelitila:  # pylint: disable=too-many-instance-attributes
     ekan_pisteet: int = 0
     tokan_pisteet: int = 0
     tasapelit: int = 0
+    peli_loppu: bool = False
 
 
 class WebIO(InputOutput):
@@ -78,6 +79,9 @@ def pelaa_kierros(pelitila, nimet):
     pelitila.kierroksen_tulos = kierroksen_tulos
     pelitila.ekan_pisteet, pelitila.tokan_pisteet = pisteet
     pelitila.tasapelit = tasapelit
+    pelitila.peli_loppu = (
+        pelitila.ekan_pisteet >= 5 or pelitila.tokan_pisteet >= 5
+    )
 
 
 def lue_vastustajan_siirto(viestit):

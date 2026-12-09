@@ -248,6 +248,19 @@ h2 {
     margin-bottom: 12px;
 }
 
+.game-panel:has(.scoreboard-title-end) .round-summary {
+    display: none;
+}
+
+.game-panel:has(.scoreboard-title-end) .scoreboard {
+    width: 100%;
+    text-align: center;
+}
+
+.scoreboard-title-end {
+    text-align: center;
+}
+
 .score-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

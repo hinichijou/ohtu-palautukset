@@ -44,6 +44,19 @@ Two-player one win is recorded
     Get Text    .score-player-two strong    ==    0
     Get Text    .ties    ==    Tasapelit: 0
 
+Two-player game ends at five player one wins
+    Click    button[value="a"]
+    FOR    ${iteration}    IN RANGE    5
+        Click    button[value="s"]
+        Click    button[value="p"]
+    END
+    Get Text    h1    ==    Kiitos!
+    Get Text    body    contains    Paina Uusi peli lopettaaksesi
+    Get Text    body    not contains    Ensimmäisen pelaajan siirto:
+    Get Text    body    not contains    Toisen pelaajan siirto:
+    Get Text    .score-player-one strong    ==    5
+    Get Text    .score-player-two strong    ==    0
+
 Two-player tie is recorded
     Click    button[value="a"]
     Click    button[value="k"]

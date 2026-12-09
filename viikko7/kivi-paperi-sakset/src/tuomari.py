@@ -2,6 +2,7 @@ from tyypit import KSPLiike
 
 # Luokka pitää kirjaa ensimmäisen ja toisen pelaajan pisteistä sekä tasapelien määrästä.
 class Tuomari:
+    VOITTO_RAJA = 5
     voittotilat = {
         (KSPLiike.KIVI, KSPLiike.SAKSET),
         (KSPLiike.SAKSET, KSPLiike.PAPERI),
@@ -31,3 +32,9 @@ class Tuomari:
     # sisäinen metodi joka tarkastaa voittaako eka pelaaja tokan
     def _eka_voittaa(self, eka, toka):
         return (eka, toka) in Tuomari.voittotilat
+
+    def peli_loppu(self):
+        return (
+            self.__ekan_pisteet >= Tuomari.VOITTO_RAJA
+            or self.__tokan_pisteet >= Tuomari.VOITTO_RAJA
+        )
