@@ -53,7 +53,7 @@
 
     <section class="scoreboard" aria-label="Pelitilanne">
         {% if peli_loppu %}
-        <h2 class="scoreboard-title-end">{{ "Pelaaja 1 voitti!" if eka_pisteet >= 5 else "Pelaaja 2 voitti!" if pelitila.pelityyppi == "a" else "Tekoäly voitti!" }}</h2>
+        <h2 class="scoreboard-title-end">{{ "Pelaaja 1 voitti!" if eka_pisteet > toka_pisteet else "Pelaaja 2 voitti!" if pelitila.pelityyppi == "a" else "Tekoäly voitti!" }}</h2>
         {% else %}
         <h2>Pelitilanne</h2>
         {% endif %}
