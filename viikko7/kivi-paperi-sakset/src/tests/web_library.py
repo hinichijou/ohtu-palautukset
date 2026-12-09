@@ -5,7 +5,6 @@ SRC_DIRECTORY = Path(__file__).resolve().parents[1]
 if str(SRC_DIRECTORY) not in sys.path:
     sys.path.insert(0, str(SRC_DIRECTORY))
 
-from webapp import luo_sovellus
 from kpstehdas import KPSTehdas
 from inputoutput import PelitilanTiedot
 from tyypit import Pelityyppi
@@ -37,25 +36,6 @@ class WebLibrary:
         self._response = None
         self._round_state = None
         self._prompt_count = 0
-
-    def create_client(self):
-        app = luo_sovellus({"TESTING": True, "SECRET_KEY": "robot-test"})
-        self._client = app.test_client()
-
-    def get_index(self):
-        self._response = self._client.get("/")
-
-    def start_game(self, mode):
-        self._response = self._client.post("/aloita", data={"mode": mode})
-
-    def make_move(self, move):
-        self._response = self._client.post("/siirto", data={"move": move})
-
-    def response_status_should_be(self, status):
-        assert self._response.status_code == int(status)
-
-    def response_should_contain(self, text):
-        assert text in self._response.get_data(as_text=True)
 
     def play_player_round(self, *moves):
         io = RoundIO(moves)
@@ -108,9 +88,6 @@ def round_state_should_contain(first_move, second_move, first_score, second_scor
     _WEB_LIBRARY.round_state_should_contain(
         first_move, second_move, first_score, second_score, ties, finished
     )
-
-
-
 
 def prompt_count_should_be(count):
     _WEB_LIBRARY.prompt_count_should_be(count)
