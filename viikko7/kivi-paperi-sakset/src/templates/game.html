@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel game-panel" aria-live="polite">
+    <div class="game-header">
+        <div>
+            <p class="eyebrow">Kivi-Paperi-Sakset</p>
+            <h1>Valitse siirto</h1>
+        </div>
+        <a class="secondary-button" href="{{ url_for('aloitus') }}">Uusi peli</a>
+    </div>
+
+    <p class="instruction">
+        Peli loppuu valitsemalla Uusi peli
+    </p>
+
+    {% if pelitila.pelityyppi == "a" and pelitila.odottava_siirto is none %}
+    <h2>Ensimmäisen pelaajan siirto:</h2>
+    {% elif pelitila.pelityyppi == "a" %}
+    <h2>Toisen pelaajan siirto:</h2>
+    {% else %}
+    <h2>Pelaajan siirto:</h2>
+    {% endif %}
+
+    <form class="move-grid" action="{{ url_for('siirto') }}" method="post">
+        {% for move, label, icon in moves %}
+        <button class="move-button" type="submit" name="move" value="{{ move }}" aria-label="{{ label }}" title="{{ label }}">
+            <span aria-hidden="true">{{ icon }}</span>
+        </button>
+        {% endfor %}
+    </form>
+
+    {% if pelitila.pelaajan_siirto is not none or pelitila.vastustajan_siirto is not none %}
+    <div class="round-summary">
+        {% if pelitila.pelaajan_siirto is not none %}
+        <p>{% if pelitila.pelityyppi == "a" %}Ensimmäisen pelaajan siirto:{% else %}Pelaajan siirto:{% endif %} <span aria-label="Pelaajan siirto">{{ move_icons[pelitila.pelaajan_siirto] }}</span></p>
+        {% endif %}
+        {% if pelitila.vastustajan_siirto is not none %}
+        <p>{% if pelitila.pelityyppi == "a" %}Toisen pelaajan siirto:{% else %}Tekoäly valitsi:{% endif %} <span aria-label="Vastustajan siirto">{{ move_icons[pelitila.vastustajan_siirto] }}</span></p>
+        {% endif %}
+        {% if pelitila.kierroksen_tulos %}<p class="round-result">{{ pelitila.kierroksen_tulos }}</p>{% endif %}
+    </div>
+    {% endif %}
+
+    <section class="scoreboard" aria-label="Pelitilanne">
+        <h2>Pelitilanne</h2>
+        <div class="score-grid">
+            <div class="score-player score-player-one">
+                <span class="player-icon player-one">1</span>
+                <div>
+                    <span>Pelaaja 1</span>
+                    <strong>{{ pelitila.ekan_pisteet }}</strong>
+                </div>
+            </div>
+            <div class="score-player score-player-two">
+                {% if pelitila.pelityyppi == "a" %}
+                <span class="player-icon player-two">2</span>
+                {% elif pelitila.pelityyppi == "b" %}
+                <span class="robot-icon robot-easy" aria-hidden="true">🤖</span>
+                {% else %}
+                <span class="robot-icon robot-hard" aria-hidden="true">🤖<b>!</b></span>
+                {% endif %}
+                <div>
+                    {% if pelitila.pelityyppi == "a" %}<span>Pelaaja 2</span>{% elif pelitila.pelityyppi == "b" %}<span>Tavallinen tekoäly</span>{% else %}<span>Parannettu tekoäly</span>{% endif %}
+                    <strong>{{ pelitila.tokan_pisteet }}</strong>
+                </div>
+            </div>
+        </div>
+        <p class="ties">Tasapelit: {{ pelitila.tasapelit }}</p>
+    </section>
+</section>
+{% endblock %}

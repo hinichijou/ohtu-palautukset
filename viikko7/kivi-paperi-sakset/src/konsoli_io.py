@@ -1,10 +1,8 @@
 from inputoutput import InputOutput
 
 class KonsoliIO(InputOutput):
-    @staticmethod
-    def kirjoita(viesti: str = ""):
+    def kirjoita(self, viesti: str = ""):
         print(viesti)
 
-    @staticmethod
-    def lue(viesti: str = ""):
+    def lue(self, viesti: str = ""):
         return input(viesti)
