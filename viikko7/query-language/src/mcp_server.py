@@ -7,8 +7,6 @@ from query_builder import parse
 
 LOG_FILE = Path(__file__).parent.parent / "mcp.log"
 
-print(LOG_FILE.resolve())
-
 def log(message: str):
     with open(LOG_FILE, "a", encoding="utf-8") as f:
         print(message, file=f)
